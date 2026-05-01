@@ -1,0 +1,1028 @@
+@page
+@model FireDetectionWebApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "InfernoGuard AI - Fire Detection";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000000;
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, #1a0000 0%, #000000 70%);
+        }
+        
+        .fire-glow {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 69, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(220, 53, 69, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 140, 0, 0.05) 0%, transparent 70%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        
+        @@keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Logo Header Section */
+        .logo-header {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(15, 15, 15, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(220, 53, 69, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 0 60px rgba(220, 53, 69, 0.3),
+                inset 0 0 40px rgba(255, 69, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 69, 0, 0.05) 50%, transparent 70%);
+            animation: logo-shimmer 8s linear infinite;
+        }
+        
+        @@keyframes logo-shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo-icon-stack {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logo-float 3s ease-in-out infinite;
+        }
+        
+        .logo-shield {
+            position: absolute;
+            font-size: 120px;
+            color: #333;
+            text-shadow: 
+                0 0 30px rgba(220, 53, 69, 0.6),
+                0 0 60px rgba(220, 53, 69, 0.3);
+            -webkit-text-stroke: 3px #dc3545;
+            z-index: 1;
+        }
+        
+        .logo-fire {
+            position: absolute;
+            font-size: 50px;
+            color: #ff4500;
+            z-index: 3;
+            animation: fire-flicker 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 69, 0, 0.8));
+            transform: translateY(-5px);
+        }
+        
+        .logo-chip {
+            position: absolute;
+            font-size: 25px;
+            color: #999;
+            z-index: 2;
+            bottom: 15px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px;
+            border-radius: 3px;
+            border: 1px solid #666;
+        }
+        
+        @@keyframes logo-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @@keyframes fire-flicker {
+            0%, 100% { 
+                opacity: 1; 
+                transform: translateY(-5px) scale(1);
+                filter: drop-shadow(0 0 15px rgba(255, 69, 0, 0.8));
+            }
+            25% { 
+                opacity: 0.9; 
+                transform: translateY(-8px) scale(1.05);
+                filter: drop-shadow(0 0 25px rgba(255, 69, 0, 1));
+            }
+            50% { 
+                opacity: 1; 
+                transform: translateY(-5px) scale(0.98);
+                filter: drop-shadow(0 0 15px rgba(255, 69, 0, 0.8));
+            }
+            75% { 
+                opacity: 0.95; 
+                transform: translateY(-7px) scale(1.02);
+                filter: drop-shadow(0 0 20px rgba(255, 69, 0, 0.9));
+            }
+        }
+        
+        .logo-text {
+            text-align: left;
+        }
+        
+        .logo-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4500 0%, #dc3545 50%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            filter: drop-shadow(0 0 30px rgba(255, 69, 0, 0.5));
+            line-height: 1.2;
+        }
+        
+        .logo-subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        
+        .logo-tagline {
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 8px;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+        
+        /* Glass Cards */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.9) 0%, rgba(15, 15, 15, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(220, 53, 69, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.6),
+                inset 0 0 30px rgba(255, 69, 0, 0.03),
+                0 0 15px rgba(220, 53, 69, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 69, 0, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .glass-card:hover::before {
+            left: 100%;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(220, 53, 69, 0.4);
+            box-shadow: 
+                0 15px 50px rgba(220, 53, 69, 0.4),
+                inset 0 0 40px rgba(255, 69, 0, 0.05),
+                0 0 30px rgba(255, 69, 0, 0.3);
+        }
+        
+        /* Stats Display */
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .stat-box:hover {
+            background: rgba(220, 53, 69, 0.1);
+            border-color: rgba(220, 53, 69, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4500, #dc3545);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(220, 53, 69, 0.5));
+        }
+        
+        .stat-label {
+            color: #999;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        .stat-number.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-number.danger {
+            background: linear-gradient(135deg, #ff4500, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse-danger 1.5s infinite;
+        }
+        
+        @@keyframes pulse-danger {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8)); }
+        }
+        
+        /* Video Container */
+        /* Video Container */
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.8),
+                0 0 40px rgba(220, 53, 69, 0.3);
+            border: 3px solid rgba(220, 53, 69, 0.3);
+        }
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+        
+        /* Detection Alert */
+        .detection-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.95), rgba(220, 53, 69, 0.95));
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            display: none;
+            animation: alert-pulse 0.6s infinite;
+            box-shadow: 
+                0 10px 40px rgba(255, 0, 0, 0.8),
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            letter-spacing: 3px;
+        }
+        
+        @@keyframes alert-pulse {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+                box-shadow: 0 10px 40px rgba(255, 0, 0, 0.8);
+            }
+            50% { 
+                opacity: 0.9; 
+                transform: scale(1.05);
+                box-shadow: 0 15px 60px rgba(255, 0, 0, 1);
+            }
+        }
+        
+        /* Upload Section */
+        .upload-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #ff4500, #dc3545);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid rgba(220, 53, 69, 0.2);
+        }
+        
+        .nav-tabs .nav-link {
+            color: #999;
+            border: none;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            background: transparent;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: #ff4500;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #ff4500;
+            background: rgba(220, 53, 69, 0.1);
+            border: none;
+            border-bottom: 3px solid #ff4500;
+        }
+        
+        .form-control {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(220, 53, 69, 0.2);
+            color: #fff;
+            padding: 12px;
+            font-weight: 500;
+        }
+        
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.6);
+            border-color: #ff4500;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.3);
+            color: #fff;
+        }
+        
+        .form-control::placeholder {
+            color: #666;
+        }
+        
+        .btn-primary, .btn-success {
+            background: linear-gradient(135deg, #ff4500, #dc3545);
+            border: none;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 12px 30px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+        }
+        
+        .btn-primary:hover, .btn-success:hover {
+            background: linear-gradient(135deg, #dc3545, #ff0000);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 0, 0, 0.6);
+        }
+        
+        /* Emergency Services */
+        .emergency-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff4500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .auto-call-badge {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 
+                0 5px 20px rgba(40, 167, 69, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            animation: badge-glow 2s infinite;
+        }
+        
+        @@keyframes badge-glow {
+            0%, 100% { box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4); }
+            50% { box-shadow: 0 5px 30px rgba(40, 167, 69, 0.7); }
+        }
+        
+        .location-badge {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        /* Call Cards */
+        .call-card {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 35px 25px;
+            color: white;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 40px rgba(220, 53, 69, 0.5),
+                inset 0 0 30px rgba(255, 255, 255, 0.05);
+        }
+        .call-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .call-card:hover::before {
+            opacity: 1;
+            animation: card-shine 2s linear infinite;
+        }
+        
+        @@keyframes card-shine {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .call-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 
+                0 25px 60px rgba(220, 53, 69, 0.7),
+                0 0 40px rgba(255, 69, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .call-card.calling {
+            animation: callPulse 1s infinite;
+            box-shadow: 0 0 50px rgba(220, 53, 69, 1);
+        }
+        @@keyframes callPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 50px rgba(220, 53, 69, 1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 70px rgba(255, 0, 0, 1); }
+        }
+        .call-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.8),
+                0 5px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 5px;
+            margin: 15px 0;
+        }
+        .call-status {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            display: none;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .call-status.active {
+            display: block;
+            animation: status-blink 1s infinite;
+        }
+        @@keyframes status-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Calling Overlay */
+        .calling-animation {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.98), rgba(20,20,20,0.98));
+            padding: 60px 100px;
+            border-radius: 30px;
+            z-index: 9999;
+            text-align: center;
+            color: white;
+            box-shadow: 
+                0 40px 100px rgba(0,0,0,0.9),
+                0 0 60px rgba(220, 53, 69, 0.5),
+                inset 0 0 40px rgba(255, 69, 0, 0.1);
+            border: 3px solid rgba(220, 53, 69, 0.4);
+        }
+        .calling-animation i {
+            font-size: 6rem;
+            color: #28a745;
+            animation: ring 0.6s infinite;
+            filter: drop-shadow(0 0 30px rgba(40, 167, 69, 0.9));
+        }
+        @@keyframes ring {
+            0%, 100% { transform: rotate(-25deg) scale(1); }
+            50% { transform: rotate(25deg) scale(1.1); }
+        }
+        
+        .calling-animation h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-top: 20px;
+            font-size: 1.8rem;
+            text-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
+        }
+        
+        .voice-message {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(40, 167, 69, 0.15);
+            border-radius: 15px;
+            border: 2px solid rgba(40, 167, 69, 0.3);
+            box-shadow: inset 0 0 20px rgba(40, 167, 69, 0.1);
+        }
+        
+        .voice-message strong {
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+        
+        /* Recent Detections */
+        .recent-detection-item {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.15), rgba(220, 53, 69, 0.08));
+            border-left: 4px solid #ff4500;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            animation: slideIn 0.5s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .recent-detection-item:hover {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.25), rgba(220, 53, 69, 0.15));
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+        }
+        
+        @@keyframes slideIn {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .detection-time, .detection-location {
+            color: #ccc;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .detection-alert-text {
+            color: #ff4500;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        
+        /* Section Titles */
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ff4500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.5));
+        }
+        
+        /* Image Preview */
+        #imagePreviewContainer {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid rgba(220, 53, 69, 0.2);
+        }
+        
+        #imagePreview {
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        /* Alert Badge */
+        .badge {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            padding: 8px 15px;
+            letter-spacing: 1px;
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff4500, #dc3545);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #dc3545, #ff0000);
+        }
+        
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .logo-title {
+                font-size: 2rem;
+            }
+            
+            .logo-icon-stack {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .logo-shield {
+                font-size: 80px;
+            }
+            
+            .logo-fire {
+                font-size: 35px;
+            }
+            
+            .logo-chip {
+                font-size: 18px;
+            }
+            
+            .logo-subtitle {
+                font-size: 0.8rem;
+                letter-spacing: 4px;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .call-number {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div id="particles-js"></div>
+    <div class="fire-glow"></div>
+    
+    <div class="content-wrapper">
+        <div class="container-fluid py-4">
+            <!-- Logo Header -->
+            <div class="logo-header">
+                <div class="logo-container">
+                    <!-- Logo: Font Awesome Icons -->
+                    <div class="logo-icon-stack">
+                        <i class="fas fa-shield-alt logo-shield"></i>
+                        <i class="fas fa-fire logo-fire"></i>
+                        <i class="fas fa-microchip logo-chip"></i>
+                    </div>
+                    <div class="logo-text">
+                        <div class="logo-title">InfernoGuard AI</div>
+                        <div class="logo-subtitle">AI-Powered Fire Detection</div>
+                        <div class="logo-tagline">Automated Protection. Real-time Response.</div>
+                    </div>
+                </div>
+            </div>
+
+        <div class="row">
+            <!-- Main Content Section -->
+            <div class="col-lg-8 mb-4">
+                <!-- Stats Display -->
+                <div class="glass-card mb-3">
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-number" id="totalFrames">0</div>
+                                <div class="stat-label">Frames Analyzed</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-number danger" id="fireDetections">0</div>
+                                <div class="stat-label">Fire Detections</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <div class="stat-number success" id="systemStatus">ONLINE</div>
+                                <div class="stat-label">System Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-container" style="display: none;">
+                    <video id="fireVideo" controls autoplay muted>
+                        <source src="/FireVideo.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="detection-overlay" id="detectionAlert">
+                        <i class="fas fa-fire me-2"></i>FIRE DETECTED!
+                    </div>
+                </div>
+
+                <!-- Upload Section -->
+                <div class="glass-card" id="uploadSection">
+                    <div class="upload-header">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>Upload Content for Detection
+                    </div>
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="video-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#videoUpload" type="button" role="tab">
+                                <i class="fas fa-video me-2"></i>Upload Video
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="image-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#imageUpload" type="button" role="tab">
+                                <i class="fas fa-image me-2"></i>Upload Image
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Video Upload Tab -->
+                        <div class="tab-pane fade" id="videoUpload" role="tabpanel">
+                            <form id="uploadForm" enctype="multipart/form-data">
+                                <div class="input-group">
+                                    <input class="form-control" type="file" id="videoFile" name="file" 
+                                           accept=".mp4,.avi,.mov">
+                                    <button type="submit" class="btn btn-primary" id="uploadBtn">
+                                        <span id="uploadBtnText">Analyze</span>
+                                        <span id="uploadSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="uploadStatus" class="mt-2"></div>
+                        </div>
+                        
+                        <!-- Image Upload Tab -->
+                        <div class="tab-pane fade show active" id="imageUpload" role="tabpanel">
+                            <form id="imageUploadForm" enctype="multipart/form-data">
+                                <div class="input-group">
+                                    <input class="form-control" type="file" id="imageFile" name="file" 
+                                           accept=".jpg,.jpeg,.png,.bmp">
+                                    <button type="submit" class="btn btn-success" id="imageUploadBtn">
+                                        <span id="imageUploadBtnText"><i class="fas fa-search me-2"></i>Detect Fire</span>
+                                        <span id="imageUploadSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="imageUploadStatus" class="mt-2"></div>
+                            
+                            <!-- Image Preview -->
+                            <div id="imagePreviewContainer" class="mt-3 d-none">
+                                <img id="imagePreview" class="img-fluid rounded" style="max-height: 400px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-lg-4">
+                <!-- Emergency Services -->
+                <div class="glass-card mb-4">
+                    <div class="emergency-section-title">
+                        <i class="fas fa-phone-volume me-2"></i>
+                        Emergency Services
+                    </div>
+                    
+                    <div class="auto-call-badge">
+                        <i class="fas fa-robot me-2"></i>AUTO-CALL ENABLED
+                        <div style="font-size: 0.75rem; margin-top: 3px; opacity: 0.9;">
+                            <i class="fas fa-phone-volume"></i> Twilio Voice Call + Backend Triggered
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <div class="location-badge">
+                            <i class="fas fa-map-marker-alt me-2"></i>Matrix Comsec R&D 1
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="call-card" id="fireCard">
+                                <div class="text-center">
+                                    <i class="fas fa-fire-extinguisher fa-3x mb-3"></i>
+                                    <h5 class="mb-2">Fire & Rescue Services</h5>
+                                    <div class="call-number">101</div>
+                                    <small class="mt-2 d-block opacity-75">Auto-dialing on fire detection</small>
+                                </div>
+                                <div class="call-status" id="fireStatus">
+                                    <i class="fas fa-phone-alt me-1"></i>CALLING...
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="call-card" id="ambulanceCard" style="background: linear-gradient(135deg, #28a745 0%, #20833a 100%);">
+                                <div class="text-center">
+                                    <i class="fas fa-ambulance fa-3x mb-3"></i>
+                                    <h5 class="mb-2">Ambulance</h5>
+                                    <div class="call-number">108</div>
+                                    <small class="mt-2 d-block opacity-75">Auto-dialing on fire detection</small>
+                                </div>
+                                <div class="call-status" id="ambulanceStatus">
+                                    <i class="fas fa-phone-alt me-1"></i>CALLING...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Detections -->
+                <div class="glass-card">
+                    <div class="section-title">
+                        <i class="fas fa-history"></i>
+                        <span>Recent Detections</span>
+                    </div>
+                    <div id="recentDetections">
+                        <p class="text-center" style="color: #666;">No detections yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Results Table -->
+        <div class="row mt-4" id="resultsSection" style="display: none;">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="section-title">
+                        <i class="fas fa-list-ul"></i>
+                        <span>Detailed Detection Log</span>
+                        <span id="totalAlerts" class="badge bg-danger ms-2">0</span>
+                    </div>
+                    <div id="resultsContainer">
+                        <p style="color: #666;">No fire detections yet...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Calling Animation Overlay -->
+    <div class="calling-animation" id="callingOverlay">
+        <i class="fas fa-phone-alt mb-3"></i>
+        <h3 id="callingText">AUTO-CALLING EMERGENCY SERVICES</h3>
+        <p id="callingNumber" class="mb-0 mt-2" style="font-size: 2rem; font-weight: 700;"></p>
+        <div class="voice-message">
+            <i class="fas fa-volume-up me-2"></i>
+            <strong>Voice Message Playing:</strong><br>
+            <em>"Fire detected at Matrix Comsec R&D 1. Immediate assistance required."</em>
+            <div class="mt-3" style="color: #20c997;">
+                <i class="fas fa-phone me-1"></i><strong>Calling via:</strong> Normal Call & Vision/Varta
+            </div>
+            <div class="mt-2" style="color: #ffc107; font-size: 0.9rem;">
+                <i class="fas fa-cog me-1"></i><strong>Alert Trigger:</strong> Backend Automated
+            </div>
+            <div class="mt-2" style="color: #17a2b8; font-size: 0.85rem;">
+                <i class="fas fa-phone-square-alt me-1"></i>Calling: +91 728 495 3499
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Particles.js Configuration
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: ['#ff4500', '#dc3545', '#ff6b6b'] },
+                shape: { type: 'circle' },
+                opacity: {
+                    value: 0.5,
+                    random: true,
+                    anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: { enable: true, speed: 2, size_min: 0.1, sync: false }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: '#dc3545',
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: 'none',
+                    random: false,
+                    straight: false,
+                    out_mode: 'out',
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: { enable: true, mode: 'repulse' },
+                    onclick: { enable: true, mode: 'push' },
+                    resize: true
+                }
+            },
+            retina_detect: true
+        });
+    </script>
+    <script src="~/js/dashboard.js"></script>
+</body>
+</html>
